@@ -53,7 +53,7 @@
 
   .field-label {
     font-size: 10px;
-    font-weight: 500;
+    font-weight: 600;
     color: #888;
     text-transform: uppercase;
     letter-spacing: 0.3px;
@@ -67,7 +67,7 @@
     border-radius: 4px;
     padding: 0 8px;
     font-family: Inter, system-ui, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     outline: none;
     background: #fafafa;
   }
@@ -280,9 +280,9 @@
   }
 
   .swatch-color {
-    width: 24px;
-    height: 24px;
-    border-radius: 4px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
     border: 1px solid rgba(0,0,0,0.08);
     flex-shrink: 0;
     position: relative;
@@ -306,6 +306,7 @@
   }
 
   .swatch-info {
+    height: 100%;
     display: flex;
     flex-direction: column;
     gap: 1px;
@@ -313,16 +314,17 @@
   }
 
   .swatch-name {
-    font-size: 10px;
+    font-size: 11px;
+    font-family: 'SF Mono', Monaco, monospace;
     font-weight: 500;
-    color: #333;
+    color: #555;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .swatch-hex {
-    font-size: 9px;
+    font-size: 10px;
     font-family: 'SF Mono', Monaco, monospace;
     color: #999;
   }
@@ -405,7 +407,7 @@
     <div class="section-title">Button Preview</div>
     <div class="button-previews">
       <div class="preview-cell">
-        <div class="preview-label">Primary</div>
+        <div class="preview-label">Default</div>
         <div class="preview-btn" id="btnPrimary">Button</div>
       </div>
       <div class="preview-cell">
@@ -857,12 +859,12 @@ function updatePreview() {
   // Update swatches
   const colorName = colorNameInput.value || 'accent';
   const swatchData = [
-    { name: colorName, color: derived.base, hasAlpha: false },
-    { name: colorName + '-foreground', color: derived.foreground, hasAlpha: false },
-    { name: colorName + '-hover', color: derived.hover, hasAlpha: false },
-    { name: colorName + '-soft', color: derived.soft, hasAlpha: true },
-    { name: colorName + '-soft-foreground', color: derived.softForeground, hasAlpha: false },
-    { name: colorName + '-soft-hover', color: derived.softHover, hasAlpha: true },
+    { name: '--' + colorName, color: derived.base, hasAlpha: false },
+    { name: '--' + colorName + '-foreground', color: derived.foreground, hasAlpha: false },
+    { name: '--' + colorName + '-hover', color: derived.hover, hasAlpha: false },
+    { name: '--' + colorName + '-soft', color: derived.soft, hasAlpha: true },
+    { name: '--' + colorName + '-soft-foreground', color: derived.softForeground, hasAlpha: false },
+    { name: '--' + colorName + '-soft-hover', color: derived.softHover, hasAlpha: true },
   ];
 
   swatchesContainer.innerHTML = swatchData.map(s => {
