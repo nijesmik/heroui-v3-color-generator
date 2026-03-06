@@ -14,7 +14,7 @@ interface ColorSet {
   softHover: ColorValue;
 }
 
-figma.showUI(__html__, { width: 520, height: 363 });
+figma.showUI(__html__, { width: 520, height: 359 });
 
 figma.ui.onmessage = async (msg: { type: string; colorName: string; colors: ColorSet }) => {
   if (msg.type === 'generate-variables') {
