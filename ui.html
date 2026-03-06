@@ -30,7 +30,7 @@
     border-bottom: 1px solid #e5e5e5;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
   }
 
   .panel-left-bottom {
@@ -77,6 +77,31 @@
     background: #fff;
   }
 
+  .color-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .mode-toggle {
+    font-size: 9px;
+    font-weight: 600;
+    color: #aaa;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: 'SF Mono', Monaco, monospace;
+    letter-spacing: 0.3px;
+  }
+
+  .mode-toggle:hover {
+    color: #666;
+    background: #f0f0f0;
+  }
+
   .color-input-row {
     display: flex;
     align-items: center;
@@ -95,7 +120,7 @@
   }
 
   .hex-input {
-    width: 68px;
+    flex: 1;
     height: 28px;
     border: 1px solid #e0e0e0;
     border-radius: 4px;
@@ -111,23 +136,56 @@
     background: #fff;
   }
 
-  .oklch-input {
+  .oklch-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px;
     flex: 1;
+  }
+
+  .oklch-field {
+    flex: 1;
+    display: flex;
+    align-items: center;
     height: 28px;
     border: 1px solid #e0e0e0;
     border-radius: 4px;
-    padding: 0 6px;
-    font-family: 'SF Mono', Monaco, monospace;
-    font-size: 10px;
-    outline: none;
     background: #fafafa;
+    overflow: hidden;
     min-width: 0;
   }
 
-  .oklch-input:focus {
+  .oklch-field:focus-within {
     border-color: #aaa;
     background: #fff;
   }
+
+  .oklch-field-label {
+    font-size: 9px;
+    font-weight: 600;
+    color: #aaa;
+    padding: 0 5px;
+    flex-shrink: 0;
+    user-select: none;
+    border-right: 1px solid #e0e0e0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .oklch-single {
+    flex: 1;
+    height: 100%;
+    border: none;
+    padding: 0 4px;
+    font-family: 'SF Mono', Monaco, monospace;
+    font-size: 10px;
+    outline: none;
+    background: transparent;
+    min-width: 0;
+  }
+
+  .hidden { display: none !important; }
 
   .generate-btn {
     width: 100%;
@@ -286,20 +344,58 @@
     </div>
 
     <div class="field-group">
-      <div class="field-label">Base Color</div>
-      <div class="color-input-row">
+      <div class="color-label-row">
+        <div class="field-label" style="margin-bottom:0">Base Color</div>
+        <button class="mode-toggle" id="baseModeToggle">OKLCH</button>
+      </div>
+      <div class="color-input-row" id="baseHexRow">
         <input type="color" id="basePicker" value="#3B82F6">
         <input type="text" class="hex-input" id="baseHex" value="#3B82F6" spellcheck="false">
-        <input type="text" class="oklch-input" id="baseOklch" spellcheck="false">
+      </div>
+      <div class="color-input-row hidden" id="baseOklchRow">
+        <input type="color" id="basePickerOklch" value="#3B82F6">
+        <div class="oklch-fields">
+          <div class="oklch-field">
+            <div class="oklch-field-label">L</div>
+            <input type="text" class="oklch-single" id="baseL" spellcheck="false">
+          </div>
+          <div class="oklch-field">
+            <div class="oklch-field-label">C</div>
+            <input type="text" class="oklch-single" id="baseC" spellcheck="false">
+          </div>
+          <div class="oklch-field">
+            <div class="oklch-field-label">H</div>
+            <input type="text" class="oklch-single" id="baseH" spellcheck="false">
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="field-group">
-      <div class="field-label">Foreground Color</div>
-      <div class="color-input-row">
+      <div class="color-label-row">
+        <div class="field-label" style="margin-bottom:0">Foreground Color</div>
+        <button class="mode-toggle" id="fgModeToggle">OKLCH</button>
+      </div>
+      <div class="color-input-row" id="fgHexRow">
         <input type="color" id="fgPicker" value="#FAFAFA">
         <input type="text" class="hex-input" id="fgHex" value="#FAFAFA" spellcheck="false">
-        <input type="text" class="oklch-input" id="fgOklch" spellcheck="false">
+      </div>
+      <div class="color-input-row hidden" id="fgOklchRow">
+        <input type="color" id="fgPickerOklch" value="#FAFAFA">
+        <div class="oklch-fields">
+          <div class="oklch-field">
+            <div class="oklch-field-label">L</div>
+            <input type="text" class="oklch-single" id="fgL" spellcheck="false">
+          </div>
+          <div class="oklch-field">
+            <div class="oklch-field-label">C</div>
+            <input type="text" class="oklch-single" id="fgC" spellcheck="false">
+          </div>
+          <div class="oklch-field">
+            <div class="oklch-field-label">H</div>
+            <input type="text" class="oklch-single" id="fgH" spellcheck="false">
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -488,11 +584,25 @@ function generateDerivedColors(baseHex, foregroundHex) {
 
 const colorNameInput = document.getElementById('colorName');
 const basePicker = document.getElementById('basePicker');
+const basePickerOklch = document.getElementById('basePickerOklch');
 const baseHexInput = document.getElementById('baseHex');
-const baseOklchInput = document.getElementById('baseOklch');
+const baseLInput = document.getElementById('baseL');
+const baseCInput = document.getElementById('baseC');
+const baseHInput = document.getElementById('baseH');
+const baseHexRow = document.getElementById('baseHexRow');
+const baseOklchRow = document.getElementById('baseOklchRow');
+const baseModeToggle = document.getElementById('baseModeToggle');
+
 const fgPicker = document.getElementById('fgPicker');
+const fgPickerOklch = document.getElementById('fgPickerOklch');
 const fgHexInput = document.getElementById('fgHex');
-const fgOklchInput = document.getElementById('fgOklch');
+const fgLInput = document.getElementById('fgL');
+const fgCInput = document.getElementById('fgC');
+const fgHInput = document.getElementById('fgH');
+const fgHexRow = document.getElementById('fgHexRow');
+const fgOklchRow = document.getElementById('fgOklchRow');
+const fgModeToggle = document.getElementById('fgModeToggle');
+
 const btnPrimary = document.getElementById('btnPrimary');
 const btnHover = document.getElementById('btnHover');
 const btnSoft = document.getElementById('btnSoft');
@@ -500,21 +610,10 @@ const btnSoftHover = document.getElementById('btnSoftHover');
 const swatchesContainer = document.getElementById('swatches');
 const generateBtn = document.getElementById('generateBtn');
 
+let baseMode = 'hex'; // 'hex' | 'oklch'
+let fgMode = 'hex';
+
 // ========== Format Helpers ==========
-
-function formatOklch(lch) {
-  return `oklch(${lch.L.toFixed(3)} ${lch.C.toFixed(3)} ${lch.H.toFixed(1)})`;
-}
-
-function parseOklch(str) {
-  const match = str.match(/oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)/);
-  if (!match) return null;
-  return {
-    L: parseFloat(match[1]),
-    C: parseFloat(match[2]),
-    H: parseFloat(match[3])
-  };
-}
 
 function rgbaToCSS(c) {
   const r = Math.round(Math.min(1, Math.max(0, c.r)) * 255);
@@ -540,22 +639,100 @@ function colorToHexStr(c) {
   return rgbToHex(c.r, c.g, c.b);
 }
 
+function normalizeHex(hex) {
+  hex = hex.trim();
+  if (!hex.startsWith('#')) hex = '#' + hex;
+  if (hex.length === 4) hex = '#' + hex[1]+hex[1] + hex[2]+hex[2] + hex[3]+hex[3];
+  return hex;
+}
+
+function isValidHex(hex) {
+  return /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex.trim());
+}
+
+// ========== Toggle Functions ==========
+
+baseModeToggle.addEventListener('click', function() {
+  if (baseMode === 'hex') {
+    baseMode = 'oklch';
+    baseModeToggle.textContent = 'HEX';
+    baseHexRow.classList.add('hidden');
+    baseOklchRow.classList.remove('hidden');
+    // Sync oklch fields from current hex
+    const lch = hexToOklch(basePicker.value);
+    baseLInput.value = lch.L.toFixed(4);
+    baseCInput.value = lch.C.toFixed(4);
+    baseHInput.value = lch.H.toFixed(2);
+    basePickerOklch.value = basePicker.value;
+  } else {
+    baseMode = 'hex';
+    baseModeToggle.textContent = 'OKLCH';
+    baseHexRow.classList.remove('hidden');
+    baseOklchRow.classList.add('hidden');
+    // Sync hex from current oklch
+    const L = parseFloat(baseLInput.value) || 0;
+    const C = parseFloat(baseCInput.value) || 0;
+    const H = parseFloat(baseHInput.value) || 0;
+    const hex = oklchToHex(L, C, H);
+    baseHexInput.value = hex.toUpperCase();
+    basePicker.value = hex;
+  }
+});
+
+fgModeToggle.addEventListener('click', function() {
+  if (fgMode === 'hex') {
+    fgMode = 'oklch';
+    fgModeToggle.textContent = 'HEX';
+    fgHexRow.classList.add('hidden');
+    fgOklchRow.classList.remove('hidden');
+    const lch = hexToOklch(fgPicker.value);
+    fgLInput.value = lch.L.toFixed(4);
+    fgCInput.value = lch.C.toFixed(4);
+    fgHInput.value = lch.H.toFixed(2);
+    fgPickerOklch.value = fgPicker.value;
+  } else {
+    fgMode = 'hex';
+    fgModeToggle.textContent = 'OKLCH';
+    fgHexRow.classList.remove('hidden');
+    fgOklchRow.classList.add('hidden');
+    const L = parseFloat(fgLInput.value) || 0;
+    const C = parseFloat(fgCInput.value) || 0;
+    const H = parseFloat(fgHInput.value) || 0;
+    const hex = oklchToHex(L, C, H);
+    fgHexInput.value = hex.toUpperCase();
+    fgPicker.value = hex;
+  }
+});
+
 // ========== Sync Functions ==========
 
 let updatingBase = false;
 let updatingFg = false;
 
+// Get current base hex from whichever mode is active
+function getBaseHex() {
+  if (baseMode === 'hex') return basePicker.value;
+  const L = parseFloat(baseLInput.value) || 0;
+  const C = parseFloat(baseCInput.value) || 0;
+  const H = parseFloat(baseHInput.value) || 0;
+  return oklchToHex(L, C, H);
+}
+
+function getFgHex() {
+  if (fgMode === 'hex') return fgPicker.value;
+  const L = parseFloat(fgLInput.value) || 0;
+  const C = parseFloat(fgCInput.value) || 0;
+  const H = parseFloat(fgHInput.value) || 0;
+  return oklchToHex(L, C, H);
+}
+
+// Base HEX mode sync
 function syncBaseFromHex() {
   if (updatingBase) return;
   updatingBase = true;
   const hex = baseHexInput.value.trim();
-  if (/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex)) {
-    const normalizedHex = hex.startsWith('#') ? hex : '#' + hex;
-    basePicker.value = normalizedHex.length === 4
-      ? '#' + normalizedHex[1]+normalizedHex[1]+normalizedHex[2]+normalizedHex[2]+normalizedHex[3]+normalizedHex[3]
-      : normalizedHex;
-    const lch = hexToOklch(normalizedHex);
-    baseOklchInput.value = formatOklch(lch);
+  if (isValidHex(hex)) {
+    basePicker.value = normalizeHex(hex);
   }
   updatingBase = false;
   updatePreview();
@@ -564,38 +741,49 @@ function syncBaseFromHex() {
 function syncBaseFromPicker() {
   if (updatingBase) return;
   updatingBase = true;
-  const hex = basePicker.value;
-  baseHexInput.value = hex.toUpperCase();
-  const lch = hexToOklch(hex);
-  baseOklchInput.value = formatOklch(lch);
+  baseHexInput.value = basePicker.value.toUpperCase();
   updatingBase = false;
   updatePreview();
 }
 
-function syncBaseFromOklch() {
+// Base OKLCH mode sync
+function syncBaseFromOklchFields() {
   if (updatingBase) return;
   updatingBase = true;
-  const parsed = parseOklch(baseOklchInput.value);
-  if (parsed) {
-    const hex = oklchToHex(parsed.L, parsed.C, parsed.H);
-    baseHexInput.value = hex.toUpperCase();
-    basePicker.value = hex;
-  }
+  const L = parseFloat(baseLInput.value) || 0;
+  const C = parseFloat(baseCInput.value) || 0;
+  const H = parseFloat(baseHInput.value) || 0;
+  const hex = oklchToHex(L, C, H);
+  basePickerOklch.value = hex;
+  // Also keep hex mode in sync
+  baseHexInput.value = hex.toUpperCase();
+  basePicker.value = hex;
   updatingBase = false;
   updatePreview();
 }
 
+function syncBaseFromPickerOklch() {
+  if (updatingBase) return;
+  updatingBase = true;
+  const hex = basePickerOklch.value;
+  const lch = hexToOklch(hex);
+  baseLInput.value = lch.L.toFixed(4);
+  baseCInput.value = lch.C.toFixed(4);
+  baseHInput.value = lch.H.toFixed(2);
+  // Also keep hex mode in sync
+  baseHexInput.value = hex.toUpperCase();
+  basePicker.value = hex;
+  updatingBase = false;
+  updatePreview();
+}
+
+// Fg HEX mode sync
 function syncFgFromHex() {
   if (updatingFg) return;
   updatingFg = true;
   const hex = fgHexInput.value.trim();
-  if (/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex)) {
-    const normalizedHex = hex.startsWith('#') ? hex : '#' + hex;
-    fgPicker.value = normalizedHex.length === 4
-      ? '#' + normalizedHex[1]+normalizedHex[1]+normalizedHex[2]+normalizedHex[2]+normalizedHex[3]+normalizedHex[3]
-      : normalizedHex;
-    const lch = hexToOklch(normalizedHex);
-    fgOklchInput.value = formatOklch(lch);
+  if (isValidHex(hex)) {
+    fgPicker.value = normalizeHex(hex);
   }
   updatingFg = false;
   updatePreview();
@@ -604,23 +792,36 @@ function syncFgFromHex() {
 function syncFgFromPicker() {
   if (updatingFg) return;
   updatingFg = true;
-  const hex = fgPicker.value;
-  fgHexInput.value = hex.toUpperCase();
-  const lch = hexToOklch(hex);
-  fgOklchInput.value = formatOklch(lch);
+  fgHexInput.value = fgPicker.value.toUpperCase();
   updatingFg = false;
   updatePreview();
 }
 
-function syncFgFromOklch() {
+// Fg OKLCH mode sync
+function syncFgFromOklchFields() {
   if (updatingFg) return;
   updatingFg = true;
-  const parsed = parseOklch(fgOklchInput.value);
-  if (parsed) {
-    const hex = oklchToHex(parsed.L, parsed.C, parsed.H);
-    fgHexInput.value = hex.toUpperCase();
-    fgPicker.value = hex;
-  }
+  const L = parseFloat(fgLInput.value) || 0;
+  const C = parseFloat(fgCInput.value) || 0;
+  const H = parseFloat(fgHInput.value) || 0;
+  const hex = oklchToHex(L, C, H);
+  fgPickerOklch.value = hex;
+  fgHexInput.value = hex.toUpperCase();
+  fgPicker.value = hex;
+  updatingFg = false;
+  updatePreview();
+}
+
+function syncFgFromPickerOklch() {
+  if (updatingFg) return;
+  updatingFg = true;
+  const hex = fgPickerOklch.value;
+  const lch = hexToOklch(hex);
+  fgLInput.value = lch.L.toFixed(4);
+  fgCInput.value = lch.C.toFixed(4);
+  fgHInput.value = lch.H.toFixed(2);
+  fgHexInput.value = hex.toUpperCase();
+  fgPicker.value = hex;
   updatingFg = false;
   updatePreview();
 }
@@ -630,8 +831,8 @@ function syncFgFromOklch() {
 let currentDerived = null;
 
 function updatePreview() {
-  const baseHex = basePicker.value;
-  const fgHex = fgPicker.value;
+  const baseHex = getBaseHex();
+  const fgHex = getFgHex();
   const derived = generateDerivedColors(baseHex, fgHex);
   currentDerived = derived;
 
@@ -706,13 +907,25 @@ btnPrimary.addEventListener('mouseout', function() {
 
 // ========== Event Listeners ==========
 
+// Base HEX mode
 basePicker.addEventListener('input', syncBaseFromPicker);
 baseHexInput.addEventListener('input', syncBaseFromHex);
-baseOklchInput.addEventListener('change', syncBaseFromOklch);
 
+// Base OKLCH mode
+basePickerOklch.addEventListener('input', syncBaseFromPickerOklch);
+baseLInput.addEventListener('input', syncBaseFromOklchFields);
+baseCInput.addEventListener('input', syncBaseFromOklchFields);
+baseHInput.addEventListener('input', syncBaseFromOklchFields);
+
+// Fg HEX mode
 fgPicker.addEventListener('input', syncFgFromPicker);
 fgHexInput.addEventListener('input', syncFgFromHex);
-fgOklchInput.addEventListener('change', syncFgFromOklch);
+
+// Fg OKLCH mode
+fgPickerOklch.addEventListener('input', syncFgFromPickerOklch);
+fgLInput.addEventListener('input', syncFgFromOklchFields);
+fgCInput.addEventListener('input', syncFgFromOklchFields);
+fgHInput.addEventListener('input', syncFgFromOklchFields);
 
 colorNameInput.addEventListener('input', updatePreview);
 
