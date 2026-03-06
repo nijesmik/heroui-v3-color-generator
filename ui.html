@@ -1,0 +1,338 @@
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --accent: #006FEE;
+    --accent-foreground: #ffffff;
+    --accent-hover: color-mix(in oklab, var(--accent) 88%, var(--accent-foreground) 12%);
+    --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
+    --accent-soft-hover: color-mix(in oklab, var(--accent) 20%, transparent);
+    --radius: 10px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    padding: 20px;
+    background: #fafafa;
+    color: #11181c;
+    font-size: 13px;
+  }
+
+  h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .input-row label {
+    min-width: 130px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #444;
+  }
+
+  .input-row input[type="color"] {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 2px;
+    background: #fff;
+  }
+
+  .input-row .hex-value {
+    font-size: 12px;
+    font-family: 'SF Mono', Monaco, monospace;
+    color: #666;
+    min-width: 60px;
+  }
+
+  .divider {
+    height: 1px;
+    background: #e4e4e7;
+    margin: 20px 0;
+  }
+
+  h3 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #333;
+  }
+
+  .color-tokens {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .token-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .token-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,0,0,0.08);
+    flex-shrink: 0;
+  }
+
+  .token-swatch.checkerboard {
+    background-image:
+      linear-gradient(45deg, #ccc 25%, transparent 25%),
+      linear-gradient(-45deg, #ccc 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #ccc 75%),
+      linear-gradient(-45deg, transparent 75%, #ccc 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .token-swatch.checkerboard .swatch-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 5px;
+  }
+
+  .token-name {
+    font-size: 11px;
+    font-family: 'SF Mono', Monaco, monospace;
+    color: #666;
+    min-width: 140px;
+  }
+
+  .token-value {
+    font-size: 11px;
+    font-family: 'SF Mono', Monaco, monospace;
+    color: #999;
+  }
+
+  .preview-section {
+    margin-bottom: 16px;
+  }
+
+  .preview-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #888;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .button-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font);
+    font-weight: 500;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+    outline: none;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-sm { height: 32px; padding: 0 12px; border-radius: calc(var(--radius) - 2px); font-size: 13px; }
+  .btn-md { height: 40px; padding: 0 16px; border-radius: var(--radius); font-size: 14px; }
+  .btn-lg { height: 48px; padding: 0 24px; border-radius: calc(var(--radius) + 2px); font-size: 15px; }
+
+  .btn-solid {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .btn-solid:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-soft {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .btn-soft:hover {
+    background: var(--accent-soft-hover);
+  }
+
+  .state-grid {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    gap: 8px 16px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .state-header {
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .state-label {
+    font-size: 11px;
+    color: #999;
+    text-align: right;
+    padding-right: 4px;
+  }
+
+  .state-btn-wrapper {
+    display: flex;
+    justify-content: center;
+  }
+</style>
+
+<h2>HeroUI v3 Color Generator</h2>
+
+<div class="input-group">
+  <div class="input-row">
+    <label>accent</label>
+    <input type="color" id="accentColor" value="#006FEE">
+    <span class="hex-value" id="accentHex">#006FEE</span>
+  </div>
+  <div class="input-row">
+    <label>accent-foreground</label>
+    <input type="color" id="fgColor" value="#ffffff">
+    <span class="hex-value" id="fgHex">#ffffff</span>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<h3>Generated Tokens</h3>
+<div class="color-tokens" id="tokenList"></div>
+
+<div class="divider"></div>
+
+<h3>Button Preview</h3>
+
+<div class="state-grid">
+  <div></div>
+  <div class="state-header" style="text-align:center">Solid</div>
+  <div class="state-header" style="text-align:center">Soft</div>
+
+  <div class="state-label">Default</div>
+  <div class="state-btn-wrapper"><button class="btn btn-md btn-solid">Button</button></div>
+  <div class="state-btn-wrapper"><button class="btn btn-md btn-soft">Button</button></div>
+
+  <div class="state-label">Hover</div>
+  <div class="state-btn-wrapper"><button class="btn btn-md btn-solid" style="background: var(--accent-hover)">Button</button></div>
+  <div class="state-btn-wrapper"><button class="btn btn-md btn-soft" style="background: var(--accent-soft-hover)">Button</button></div>
+</div>
+
+<div class="divider"></div>
+
+<h3>Size Variants</h3>
+<div class="button-row">
+  <button class="btn btn-sm btn-solid">Small</button>
+  <button class="btn btn-md btn-solid">Medium</button>
+  <button class="btn btn-lg btn-solid">Large</button>
+</div>
+<div class="button-row">
+  <button class="btn btn-sm btn-soft">Small</button>
+  <button class="btn btn-md btn-soft">Medium</button>
+  <button class="btn btn-lg btn-soft">Large</button>
+</div>
+
+<script>
+  const accentInput = document.getElementById('accentColor');
+  const fgInput = document.getElementById('fgColor');
+  const accentHex = document.getElementById('accentHex');
+  const fgHex = document.getElementById('fgHex');
+  const tokenList = document.getElementById('tokenList');
+
+  function updateColors() {
+    const accent = accentInput.value;
+    const fg = fgInput.value;
+
+    document.documentElement.style.setProperty('--accent', accent);
+    document.documentElement.style.setProperty('--accent-foreground', fg);
+
+    accentHex.textContent = accent;
+    fgHex.textContent = fg;
+
+    updateTokenDisplay(accent, fg);
+  }
+
+  function getComputedColor(varName) {
+    const el = document.createElement('div');
+    el.style.backgroundColor = `var(${varName})`;
+    document.body.appendChild(el);
+    const color = getComputedStyle(el).backgroundColor;
+    document.body.removeChild(el);
+    return color;
+  }
+
+  function rgbToHex(rgb) {
+    const match = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (!match) return rgb;
+    const r = parseInt(match[1]).toString(16).padStart(2, '0');
+    const g = parseInt(match[2]).toString(16).padStart(2, '0');
+    const b = parseInt(match[3]).toString(16).padStart(2, '0');
+    return `#${r}${g}${b}`;
+  }
+
+  function updateTokenDisplay(accent, fg) {
+    const tokens = [
+      { name: '--accent', var: '--accent', transparent: false },
+      { name: '--accent-foreground', var: '--accent-foreground', transparent: false },
+      { name: '--accent-hover', var: '--accent-hover', transparent: false },
+      { name: '--accent-soft', var: '--accent-soft', transparent: true },
+      { name: '--accent-soft-hover', var: '--accent-soft-hover', transparent: true },
+    ];
+
+    tokenList.innerHTML = tokens.map(t => {
+      const computed = getComputedColor(t.var);
+      const hex = rgbToHex(computed);
+      const swatchClass = t.transparent ? 'token-swatch checkerboard' : 'token-swatch';
+      const inner = t.transparent
+        ? `<div class="swatch-overlay" style="background: var(${t.var})"></div>`
+        : '';
+
+      return `
+        <div class="token-row">
+          <div class="${swatchClass}" style="${t.transparent ? '' : `background: var(${t.var})`}">${inner}</div>
+          <span class="token-name">${t.name}</span>
+          <span class="token-value">${computed}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  accentInput.addEventListener('input', updateColors);
+  fgInput.addEventListener('input', updateColors);
+
+  updateColors();
+</script>
