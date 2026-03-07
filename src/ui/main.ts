@@ -15,6 +15,7 @@ const generateBtn = document.getElementById('generateBtn') as HTMLButtonElement;
 function showNewCollectionInput() {
   collectionSelect.classList.add('hidden');
   collectionNewRow.classList.remove('hidden');
+  collectionCancelBtn.classList.remove('hidden');
   newCollectionName.value = '';
   newCollectionName.focus();
 }
@@ -103,7 +104,10 @@ window.onmessage = (event) => {
     newOpt.value = '__new__';
     newOpt.textContent = '+ New Collection';
     collectionSelect.appendChild(newOpt);
-    if (prev && prev !== '__new__' && [...collectionSelect.options].some(o => o.value === prev)) {
+    if (msg.collections.length === 0) {
+      showNewCollectionInput();
+      collectionCancelBtn.classList.add('hidden');
+    } else if (prev && prev !== '__new__' && [...collectionSelect.options].some(o => o.value === prev)) {
       collectionSelect.value = prev;
     }
   } else if (msg.type === 'generate-success') {
