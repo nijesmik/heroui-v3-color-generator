@@ -14,12 +14,21 @@ interface ColorSet {
   softHover: ColorValue;
 }
 
-figma.showUI(__html__, { width: 520, height: 359 });
+figma.showUI(__html__, { width: 520, height: 410 });
 
-figma.ui.onmessage = async (msg: { type: string; colorName: string; colors: ColorSet }) => {
+figma.ui.onmessage = async (msg: { type: string; colorName: string; collectionName: string; colors: ColorSet }) => {
+  if (msg.type === 'get-collections') {
+    const collections = await figma.variables.getLocalVariableCollectionsAsync();
+    figma.ui.postMessage({
+      type: 'collections-list',
+      collections: collections.map(c => ({ name: c.name, id: c.id }))
+    });
+    return;
+  }
+
   if (msg.type === 'generate-variables') {
     try {
-      await createVariables(msg.colorName, msg.colors);
+      await createVariables(msg.colorName, msg.collectionName, msg.colors);
       figma.notify(`Created ${msg.colorName} color variables!`);
       figma.ui.postMessage({ type: 'generate-success' });
     } catch (err) {
@@ -29,19 +38,16 @@ figma.ui.onmessage = async (msg: { type: string; colorName: string; colors: Colo
   }
 };
 
-async function createVariables(name: string, colors: ColorSet) {
-  // Find existing collection or create new one
+async function createVariables(name: string, collectionName: string, colors: ColorSet) {
   const collections = await figma.variables.getLocalVariableCollectionsAsync();
-  let collection = collections.find(c => c.name === 'HeroUI Colors');
+  let collection = collections.find(c => c.name === collectionName);
   if (!collection) {
-    collection = figma.variables.createVariableCollection('HeroUI Colors');
+    collection = figma.variables.createVariableCollection(collectionName);
   }
   const modeId = collection.modes[0].modeId;
 
-  // Get existing variables once (not inside loop)
   const existingVars = await figma.variables.getLocalVariablesAsync('COLOR');
 
-  // Create 6 variables
   const variables = [
     { name: `${name}`, color: colors.base },
     { name: `${name}-foreground`, color: colors.foreground },

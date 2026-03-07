@@ -16,7 +16,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: auto 1fr;
-    height: 359px;
+    height: 410px;
     width: 520px;
   }
 
@@ -57,7 +57,13 @@
     color: #888;
     text-transform: uppercase;
     letter-spacing: 0.3px;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   .name-input {
@@ -73,6 +79,25 @@
   }
 
   .name-input:focus {
+    border-color: #aaa;
+    background: #fff;
+  }
+
+  .collection-select {
+    width: 100%;
+    height: 28px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 0 6px;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 12px;
+    outline: none;
+    background: #fafafa;
+    cursor: pointer;
+    color: #1e1e1e;
+  }
+
+  .collection-select:focus {
     border-color: #aaa;
     background: #fff;
   }
@@ -195,7 +220,7 @@
     border: none;
     border-radius: 6px;
     font-family: Inter, system-ui, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     margin-top: auto;
@@ -221,7 +246,7 @@
     color: #888;
     text-transform: uppercase;
     letter-spacing: 0.3px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   .button-previews {
@@ -341,12 +366,12 @@
 <div class="container">
   <!-- Left Top: Inputs -->
   <div class="panel panel-left-top">
-    <div class="field-group">
+    <div>
       <div class="field-label">Color Name</div>
       <input type="text" class="name-input" id="colorName" value="accent" spellcheck="false">
     </div>
 
-    <div class="field-group">
+    <div>
       <div class="color-label-row">
         <div class="field-label" style="margin-bottom:0">Base Color</div>
         <button class="mode-toggle" id="baseModeToggle">OKLCH</button>
@@ -374,7 +399,7 @@
       </div>
     </div>
 
-    <div class="field-group">
+    <div>
       <div class="color-label-row">
         <div class="field-label" style="margin-bottom:0">Foreground Color</div>
         <button class="mode-toggle" id="fgModeToggle">OKLCH</button>
@@ -432,7 +457,14 @@
     <div class="swatches" id="swatches"></div>
 
     <div class="panel-right-spacer"></div>
-    <button class="generate-btn" id="generateBtn">Generate Variables</button>
+    <div class="section-title">Collection</div>
+    <div class="field-group">
+      <select class="collection-select" id="collectionSelect">
+        <option value="__new__">+ New Collection</option>
+      </select>
+      <input type="text" class="name-input hidden" id="newCollectionName" placeholder="Collection name" spellcheck="false">
+      <button class="generate-btn" id="generateBtn">Generate Variables</button>
+    </div>
   </div>
 </div>
 
@@ -932,6 +964,23 @@ fgHInput.addEventListener('input', syncFgFromOklchFields);
 
 colorNameInput.addEventListener('input', updatePreview);
 
+// ========== Collection Dropdown ==========
+
+const collectionSelect = document.getElementById('collectionSelect');
+const newCollectionName = document.getElementById('newCollectionName');
+
+collectionSelect.addEventListener('change', function() {
+  if (collectionSelect.value === '__new__') {
+    newCollectionName.classList.remove('hidden');
+    newCollectionName.focus();
+  } else {
+    newCollectionName.classList.add('hidden');
+  }
+});
+
+// Request collections from plugin on load
+parent.postMessage({ pluginMessage: { type: 'get-collections' } }, '*');
+
 generateBtn.addEventListener('click', function() {
   if (!currentDerived) return;
   const colorName = (colorNameInput.value || '').trim();
@@ -940,12 +989,26 @@ generateBtn.addEventListener('click', function() {
     colorNameInput.focus();
     return;
   }
+
+  let collectionName;
+  if (collectionSelect.value === '__new__') {
+    collectionName = (newCollectionName.value || '').trim();
+    if (!collectionName) {
+      newCollectionName.style.borderColor = '#ef4444';
+      newCollectionName.focus();
+      return;
+    }
+  } else {
+    collectionName = collectionSelect.value;
+  }
+
   generateBtn.disabled = true;
   generateBtn.textContent = 'Generating...';
   parent.postMessage({
     pluginMessage: {
       type: 'generate-variables',
       colorName: colorName,
+      collectionName: collectionName,
       colors: {
         base: currentDerived.base,
         foreground: currentDerived.foreground,
@@ -958,6 +1021,10 @@ generateBtn.addEventListener('click', function() {
   }, '*');
 });
 
+newCollectionName.addEventListener('input', function() {
+  newCollectionName.style.borderColor = '';
+});
+
 colorNameInput.addEventListener('input', function() {
   colorNameInput.style.borderColor = '';
 });
@@ -967,10 +1034,31 @@ colorNameInput.addEventListener('input', function() {
 window.onmessage = (event) => {
   const msg = event.data.pluginMessage;
   if (!msg) return;
-  if (msg.type === 'generate-success') {
+  if (msg.type === 'collections-list') {
+    // Populate dropdown with existing collections
+    const prev = collectionSelect.value;
+    collectionSelect.innerHTML = '';
+    msg.collections.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.name;
+      opt.textContent = c.name;
+      collectionSelect.appendChild(opt);
+    });
+    const newOpt = document.createElement('option');
+    newOpt.value = '__new__';
+    newOpt.textContent = '+ New Collection';
+    collectionSelect.appendChild(newOpt);
+    // Restore previous selection if still exists
+    if (prev && [...collectionSelect.options].some(o => o.value === prev)) {
+      collectionSelect.value = prev;
+    }
+    collectionSelect.dispatchEvent(new Event('change'));
+  } else if (msg.type === 'generate-success') {
     generateBtn.disabled = false;
     generateBtn.textContent = 'Generated!';
     setTimeout(() => { generateBtn.textContent = 'Generate Variables'; }, 2000);
+    // Refresh collections list
+    parent.postMessage({ pluginMessage: { type: 'get-collections' } }, '*');
   } else if (msg.type === 'generate-error') {
     generateBtn.disabled = false;
     generateBtn.textContent = 'Generate Variables';
