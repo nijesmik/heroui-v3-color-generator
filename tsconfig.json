@@ -3,11 +3,12 @@
     "target": "es6",
     "lib": ["es6"],
     "strict": true,
+    "skipLibCheck": true,
     "outDir": "dist",
     "typeRoots": [
       "./node_modules/@types",
       "./node_modules/@figma"
     ]
   },
-  "include": ["code.ts", "src/**/*.ts"]
+  "include": ["code.ts"]
 }
