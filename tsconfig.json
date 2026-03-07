@@ -9,5 +9,5 @@
       "./node_modules/@figma"
     ]
   },
-  "include": ["code.ts"]
+  "include": ["code.ts", "src/**/*.ts"]
 }
