@@ -2,7 +2,7 @@ import {
   hexToOklch, oklchToHex, isValidHex, normalizeHex,
   generateDerivedColors, rgbaToCSS, compositeOverWhite, colorToHexStr,
   type DerivedColors,
-} from './colors';
+} from './utils';
 
 // ========== DOM References ==========
 
