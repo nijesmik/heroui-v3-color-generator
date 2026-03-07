@@ -6,7 +6,7 @@
 |-------|---------|
 | **Name** | HeroUI v3 Color Generator |
 | **Tagline** | Generate HeroUI v3 color variables from any base color |
-| **Category** | Color |
+| **Category** | Shapes & Colors |
 
 ## Description
 
