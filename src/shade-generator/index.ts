@@ -1,4 +1,3 @@
-// uicolors.app 스타일 Tailwind 셰이드 생성기
 // 입력 색상에서 50~950 단계의 색상 팔레트를 생성
 
 import { tailwindColors, type TailwindColorFamily } from './constants/tailwind-colors';
@@ -76,7 +75,7 @@ function filterFamilies(inputHex: string): MatchedFamily[] {
 /**
  * 입력 hex와 가장 가까운 Tailwind 색상 패밀리를 찾는다.
  * 1) deltaE로 가장 가까운 셰이드를 가진 패밀리 선택
- * 2) 해당 패밀리 내에서 HSL lightness가 가장 가까운 셰이드를 기준 셰이드로 지정
+ * 2) 해당 패밀리 내에서 OKLCH lightness가 가장 가까운 셰이드를 기준 셰이드로 지정
  */
 function findClosestFamily(inputHex: string, families: MatchedFamily[]): MatchedFamily {
   // 각 셰이드별 deltaE 계산
@@ -94,10 +93,10 @@ function findClosestFamily(inputHex: string, families: MatchedFamily[]): Matched
     (a.closestShade?.delta ?? Infinity) < (b.closestShade?.delta ?? Infinity) ? a : b
   );
 
-  // 같은 패밀리 내에서 HSL lightness가 가장 가까운 셰이드 찾기
-  const inputL = getHslChannel(inputHex, 'l');
+  // 같은 패밀리 내에서 OKLCH lightness가 가장 가까운 셰이드 찾기
+  const inputL = getOklchChannel(inputHex, 'L');
   for (const shade of closest.shades) {
-    shade.lightnessDiff = Math.abs(getHslChannel(shade.hexcode, 'l') - inputL);
+    shade.lightnessDiff = Math.abs(getOklchChannel(shade.hexcode, 'L') - inputL);
   }
   closest.closestShadeLightness = closest.shades.reduce((a, b) =>
     (a.lightnessDiff ?? Infinity) < (b.lightnessDiff ?? Infinity) ? a : b
