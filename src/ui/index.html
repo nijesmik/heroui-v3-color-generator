@@ -3,100 +3,102 @@
 <head></head>
 <body>
 <div class="container">
-  <!-- Left Top: Inputs -->
-  <div class="panel panel-left-top">
-    <div>
-      <div class="field-label">Color Name</div>
-      <input type="text" class="name-input" id="colorName" value="accent" spellcheck="false">
-    </div>
+  <!-- Left Column -->
+  <div class="column column-left">
+    <div class="panel panel-left-top">
+      <div>
+        <div class="field-label">Color Name</div>
+        <input type="text" class="name-input" id="colorName" value="accent" spellcheck="false">
+      </div>
 
-    <div>
-      <div class="color-label-row">
-        <div class="field-label" style="margin-bottom:0">Base Color</div>
-        <button class="mode-toggle" id="baseModeToggle">OKLCH</button>
-      </div>
-      <div class="color-input-row" id="baseHexRow">
-        <input type="color" id="basePicker" value="#3B82F6">
-        <input type="text" class="hex-input" id="baseHex" value="#3B82F6" spellcheck="false">
-      </div>
-      <div class="color-input-row hidden" id="baseOklchRow">
-        <input type="color" id="basePickerOklch" value="#3B82F6">
-        <div class="oklch-fields">
-          <div class="oklch-field">
-            <div class="oklch-field-label">L</div>
-            <input type="text" class="oklch-single" id="baseL" spellcheck="false">
+      <div>
+        <div class="color-label-row">
+          <div class="field-label" style="margin-bottom:0">Base Color</div>
+          <button class="mode-toggle" id="baseModeToggle">OKLCH</button>
+        </div>
+        <div class="color-input-row" id="baseHexRow">
+          <input type="color" id="basePicker" value="#3B82F6">
+          <input type="text" class="hex-input" id="baseHex" value="#3B82F6" spellcheck="false">
+        </div>
+        <div class="color-input-row hidden" id="baseOklchRow">
+          <input type="color" id="basePickerOklch" value="#3B82F6">
+          <div class="oklch-fields">
+            <div class="oklch-field">
+              <div class="oklch-field-label">L</div>
+              <input type="text" class="oklch-single" id="baseL" spellcheck="false">
+            </div>
+            <div class="oklch-field">
+              <div class="oklch-field-label">C</div>
+              <input type="text" class="oklch-single" id="baseC" spellcheck="false">
+            </div>
+            <div class="oklch-field">
+              <div class="oklch-field-label">H</div>
+              <input type="text" class="oklch-single" id="baseH" spellcheck="false">
+            </div>
           </div>
-          <div class="oklch-field">
-            <div class="oklch-field-label">C</div>
-            <input type="text" class="oklch-single" id="baseC" spellcheck="false">
-          </div>
-          <div class="oklch-field">
-            <div class="oklch-field-label">H</div>
-            <input type="text" class="oklch-single" id="baseH" spellcheck="false">
+        </div>
+      </div>
+
+      <div>
+        <div class="color-label-row">
+          <div class="field-label" style="margin-bottom:0">Foreground Color</div>
+          <button class="mode-toggle" id="fgModeToggle">OKLCH</button>
+        </div>
+        <div class="color-input-row" id="fgHexRow">
+          <input type="color" id="fgPicker" value="#FAFAFA">
+          <input type="text" class="hex-input" id="fgHex" value="#FAFAFA" spellcheck="false">
+        </div>
+        <div class="color-input-row hidden" id="fgOklchRow">
+          <input type="color" id="fgPickerOklch" value="#FAFAFA">
+          <div class="oklch-fields">
+            <div class="oklch-field">
+              <div class="oklch-field-label">L</div>
+              <input type="text" class="oklch-single" id="fgL" spellcheck="false">
+            </div>
+            <div class="oklch-field">
+              <div class="oklch-field-label">C</div>
+              <input type="text" class="oklch-single" id="fgC" spellcheck="false">
+            </div>
+            <div class="oklch-field">
+              <div class="oklch-field-label">H</div>
+              <input type="text" class="oklch-single" id="fgH" spellcheck="false">
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div>
-      <div class="color-label-row">
-        <div class="field-label" style="margin-bottom:0">Foreground Color</div>
-        <button class="mode-toggle" id="fgModeToggle">OKLCH</button>
-      </div>
-      <div class="color-input-row" id="fgHexRow">
-        <input type="color" id="fgPicker" value="#FAFAFA">
-        <input type="text" class="hex-input" id="fgHex" value="#FAFAFA" spellcheck="false">
-      </div>
-      <div class="color-input-row hidden" id="fgOklchRow">
-        <input type="color" id="fgPickerOklch" value="#FAFAFA">
-        <div class="oklch-fields">
-          <div class="oklch-field">
-            <div class="oklch-field-label">L</div>
-            <input type="text" class="oklch-single" id="fgL" spellcheck="false">
-          </div>
-          <div class="oklch-field">
-            <div class="oklch-field-label">C</div>
-            <input type="text" class="oklch-single" id="fgC" spellcheck="false">
-          </div>
-          <div class="oklch-field">
-            <div class="oklch-field-label">H</div>
-            <input type="text" class="oklch-single" id="fgH" spellcheck="false">
-          </div>
+    <div class="panel panel-left-bottom">
+      <div class="section-title">Button Preview</div>
+      <div class="button-previews">
+        <div class="preview-cell">
+          <div class="preview-label">Default</div>
+          <div class="preview-btn" id="btnPrimary">Button</div>
+        </div>
+        <div class="preview-cell">
+          <div class="preview-label">Hover</div>
+          <div class="preview-btn" id="btnHover">Button</div>
+        </div>
+        <div class="preview-cell">
+          <div class="preview-label">Soft</div>
+          <div class="preview-btn" id="btnSoft">Button</div>
+        </div>
+        <div class="preview-cell">
+          <div class="preview-label">Soft Hover</div>
+          <div class="preview-btn" id="btnSoftHover">Button</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Left Bottom: Button Preview -->
-  <div class="panel panel-left-bottom">
-    <div class="section-title">Button Preview</div>
-    <div class="button-previews">
-      <div class="preview-cell">
-        <div class="preview-label">Default</div>
-        <div class="preview-btn" id="btnPrimary">Button</div>
-      </div>
-      <div class="preview-cell">
-        <div class="preview-label">Hover</div>
-        <div class="preview-btn" id="btnHover">Button</div>
-      </div>
-      <div class="preview-cell">
-        <div class="preview-label">Soft</div>
-        <div class="preview-btn" id="btnSoft">Button</div>
-      </div>
-      <div class="preview-cell">
-        <div class="preview-label">Soft Hover</div>
-        <div class="preview-btn" id="btnSoftHover">Button</div>
-      </div>
+  <!-- Right Column -->
+  <div class="column column-right">
+    <div class="panel panel-right-top">
+      <div class="section-title">Color Tokens</div>
+      <div class="swatches" id="swatches"></div>
     </div>
-  </div>
 
-  <!-- Right Panel -->
-  <div class="panel panel-right">
-    <div class="section-title">Color Tokens</div>
-    <div class="swatches" id="swatches"></div>
-
-    <div class="panel-right-spacer"></div>
-    <div class="field-group">
+    <div class="panel panel-right-bottom">
       <div class="field-label">Collection</div>
       <div class="collection-wrapper">
         <select class="collection-select" id="collectionSelect">
@@ -107,8 +109,8 @@
           <button class="collection-cancel-btn" id="collectionCancelBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
         </div>
       </div>
+      <button class="generate-btn" id="generateBtn">Generate Variables</button>
     </div>
-    <button class="generate-btn" id="generateBtn">Generate Variables</button>
   </div>
 </div>
 

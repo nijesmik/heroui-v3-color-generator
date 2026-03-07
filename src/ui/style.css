@@ -11,9 +11,17 @@ body {
 .container {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto 1fr;
   height: 410px;
   width: 520px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+}
+
+.column-left {
+  border-right: 1px solid #e5e5e5;
 }
 
 .panel {
@@ -22,7 +30,6 @@ body {
 }
 
 .panel-left-top {
-  border-right: 1px solid #e5e5e5;
   border-bottom: 1px solid #e5e5e5;
   display: flex;
   flex-direction: column;
@@ -30,21 +37,22 @@ body {
 }
 
 .panel-left-bottom {
-  border-right: 1px solid #e5e5e5;
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.panel-right {
-  grid-row: 1 / -1;
-  grid-column: 2;
-  display: flex;
-  flex-direction: column;
+.panel-right-top {
+  flex: 1;
+  /*border-bottom: 1px solid #e5e5e5;*/
+  overflow-y: auto;
 }
 
-.panel-right-spacer {
-  flex: 1;
+.panel-right-bottom {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
 }
 
 .field-label {
@@ -54,12 +62,6 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.3px;
   margin-bottom: 6px;
-}
-
-.field-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
 
 .name-input {
@@ -265,7 +267,6 @@ input[type="color"] {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  margin-top: auto;
   transition: background 0.15s;
 }
 
