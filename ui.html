@@ -102,6 +102,47 @@
     background: #fff;
   }
 
+  .collection-wrapper {
+    position: relative;
+    height: 28px;
+    margin-bottom: 6px;
+  }
+
+  .collection-wrapper > select,
+  .collection-wrapper > .collection-new-row {
+    position: absolute;
+    inset: 0;
+  }
+
+  .collection-new-row {
+    display: flex;
+    gap: 4px;
+  }
+
+  .collection-new-row .name-input {
+    flex: 1;
+  }
+
+  .collection-cancel-btn {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    background: #fafafa;
+    cursor: pointer;
+    font-size: 14px;
+    color: #999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .collection-cancel-btn:hover {
+    background: #eee;
+    color: #666;
+  }
+
   .color-label-row {
     display: flex;
     align-items: center;
@@ -457,14 +498,19 @@
     <div class="swatches" id="swatches"></div>
 
     <div class="panel-right-spacer"></div>
-    <div class="section-title">Collection</div>
     <div class="field-group">
-      <select class="collection-select" id="collectionSelect">
-        <option value="__new__">+ New Collection</option>
-      </select>
-      <input type="text" class="name-input hidden" id="newCollectionName" placeholder="Collection name" spellcheck="false">
-      <button class="generate-btn" id="generateBtn">Generate Variables</button>
+      <div class="field-label">Collection</div>
+      <div class="collection-wrapper">
+        <select class="collection-select" id="collectionSelect">
+          <option value="__new__">+ New Collection</option>
+        </select>
+        <div class="collection-new-row hidden" id="collectionNewRow">
+          <input type="text" class="name-input" id="newCollectionName" placeholder="Collection name" spellcheck="false">
+          <button class="collection-cancel-btn" id="collectionCancelBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
+        </div>
+      </div>
     </div>
+    <button class="generate-btn" id="generateBtn">Generate Variables</button>
   </div>
 </div>
 
@@ -967,16 +1013,30 @@ colorNameInput.addEventListener('input', updatePreview);
 // ========== Collection Dropdown ==========
 
 const collectionSelect = document.getElementById('collectionSelect');
+const collectionNewRow = document.getElementById('collectionNewRow');
 const newCollectionName = document.getElementById('newCollectionName');
+const collectionCancelBtn = document.getElementById('collectionCancelBtn');
+
+function showNewCollectionInput() {
+  collectionSelect.classList.add('hidden');
+  collectionNewRow.classList.remove('hidden');
+  newCollectionName.value = '';
+  newCollectionName.focus();
+}
+
+function showCollectionSelect() {
+  collectionNewRow.classList.add('hidden');
+  collectionSelect.classList.remove('hidden');
+  collectionSelect.value = collectionSelect.options.length > 1 ? collectionSelect.options[0].value : '__new__';
+}
 
 collectionSelect.addEventListener('change', function() {
   if (collectionSelect.value === '__new__') {
-    newCollectionName.classList.remove('hidden');
-    newCollectionName.focus();
-  } else {
-    newCollectionName.classList.add('hidden');
+    showNewCollectionInput();
   }
 });
+
+collectionCancelBtn.addEventListener('click', showCollectionSelect);
 
 // Request collections from plugin on load
 parent.postMessage({ pluginMessage: { type: 'get-collections' } }, '*');
@@ -991,7 +1051,8 @@ generateBtn.addEventListener('click', function() {
   }
 
   let collectionName;
-  if (collectionSelect.value === '__new__') {
+  const isNewMode = !collectionNewRow.classList.contains('hidden');
+  if (isNewMode) {
     collectionName = (newCollectionName.value || '').trim();
     if (!collectionName) {
       newCollectionName.style.borderColor = '#ef4444';
@@ -1048,11 +1109,10 @@ window.onmessage = (event) => {
     newOpt.value = '__new__';
     newOpt.textContent = '+ New Collection';
     collectionSelect.appendChild(newOpt);
-    // Restore previous selection if still exists
-    if (prev && [...collectionSelect.options].some(o => o.value === prev)) {
+    // Restore previous selection if still exists, otherwise select first
+    if (prev && prev !== '__new__' && [...collectionSelect.options].some(o => o.value === prev)) {
       collectionSelect.value = prev;
     }
-    collectionSelect.dispatchEvent(new Event('change'));
   } else if (msg.type === 'generate-success') {
     generateBtn.disabled = false;
     generateBtn.textContent = 'Generated!';
